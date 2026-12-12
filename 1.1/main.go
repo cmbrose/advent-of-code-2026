@@ -6,27 +6,45 @@ import (
 	"main/util"
 )
 
+const TopN int = 3
+
+type ValCntPair struct{val, cnt int}
+
 func main() {
-	pos := 50
-	zeros := 0
+	cnts := make(map[int]int)
+	top := make([]ValCntPair, TopN)
 
 	for _, line := range util.ReadInputLines() {
-		dir := 1
-		if line[0] == 'L' {
-			dir = -1
-		}
+		val := util.AssertInt(line)
+		oldCnt := cnts[val]
+		cnts[val] = oldCnt + 1
 
-		mag := util.AssertInt(line[1:])
-
-		oldPos := pos
-		pos = (pos + dir*mag + 100) % 100
-
-		if pos == 0 {
-			zeros += 1
-		}
-
-		fmt.Printf("Rotate %s from %d, landed on %d => %d\n", line, oldPos, pos, zeros)
+		top = tryNewMax(top, ValCntPair{val, oldCnt + 1})
 	}
 
-	fmt.Printf("%d\n", zeros)
+	topVals := util.Map(top, func(pair ValCntPair) int { return pair.val })
+
+	fmt.Printf("%d\n", util.Product(topVals))
+}
+
+func tryNewMax(top []ValCntPair, test ValCntPair) []ValCntPair {
+	i := 0
+	for ; i < len(top); i += 1 {
+		if top[i].val == test.val {
+			top[i].cnt = test.cnt
+			break
+		}
+
+		if top[i].cnt < test.cnt {
+			// Pull the lower values down
+			for j := len(top) - 1; j > i; j -= 1 {
+				top[j] = top[j - 1]
+			}
+
+			top[i] = test
+			break
+		}
+	}
+
+	return top
 }

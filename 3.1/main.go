@@ -7,24 +7,45 @@ import (
 )
 
 func main() {
-	sum := 0
+	grid := util.ReadInputRuneGrid()
+	totalSquares := 0
 
-	for _, row := range util.ParseIntGrid() {
-		d1 := row[0]
-		d2 := 0
-		for i, cell := range row[1:] {
-			if cell > d1 && i < len(row)-2 {
-				d1 = cell
-				d2 = 0
-			} else if cell > d2 {
-				d2 = cell
-			}
+	for y := 0; y < len(grid) - 1; y += 1 {
+		for x := 0; x < len(grid[y]) - 1; x += 1 {
+			totalSquares += countSquaresFromPosition(x, y, grid)
 		}
-
-		util.Debugf("%v => %d, %d\n", row, d1, d2)
-
-		sum += d1*10 + d2
 	}
 
-	fmt.Printf("%d\n", sum)
+	fmt.Printf("%d\n", totalSquares)
 }
+
+func countSquaresFromPosition(leftX, topY int, grid [][]rune) int {
+	if grid[topY][leftX] != '#' {
+		return 0
+	}
+
+	totalSquares := 0
+
+	// Sweep to the right and find trees, then test the other 2 square positions on the implied Y positions
+	for rightX := leftX + 1; rightX < len(grid[topY]); rightX += 1 {
+		if grid[topY][rightX] != '#' {
+			continue
+		}
+
+		distance := rightX - leftX
+		bottomY := topY + distance
+
+		if bottomY >= len(grid) {
+			// No point trying the remaining X positions, they will just go furthur off the bottom
+			break
+		}
+
+		if grid[bottomY][rightX] == '#' && grid[bottomY][leftX] == '#' {
+			util.Debugf("Square at (%d, %d) to (%d, %d)\n", leftX, topY, rightX, bottomY)
+			totalSquares += 1
+		}
+	}
+
+	return totalSquares
+}
+
