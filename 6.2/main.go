@@ -134,4 +134,6 @@ func main() {
 	}
 
 	util.PrintGrid(grid, " %4d")
+
+	// TODO: from here I manually calculated the position of 2026 based on the grid output. Need to get it into code...
 }
